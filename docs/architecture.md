@@ -1,5 +1,27 @@
 # System Architecture
 
+**Status update: 21 October 2026.** The owner reports a running server version with completed fine-tuning, local-first inference and automatic OpenRouter fallback. The exact deployed implementation has not been inspected in this review. The domain structures below remain design guidance, not a code/schema certification. See [current status](project-status.md).
+
+## Current inference and identity boundary
+
+The existing Arabic technical dossier describes specialized YOLO, PaddleOCR and local Barcode/QR decoding; optional visual embeddings rank candidates. Inference runs locally on the project server first and automatically routes to OpenRouter when local infrastructure is slow, unavailable or unsuitable. Exact versions, thresholds and trigger traces require deployment evidence.
+
+```mermaid
+flowchart TD
+  A["Mobile capture"] --> R["Inference router"]
+  R --> L["Local processing"]
+  R --> O["OpenRouter fallback"]
+  L --> I["Excel identity and conflict checks"]
+  O --> I
+  E["Approved Excel baseline"] --> I
+  I --> T["Technician confirmation"]
+  T --> H["Inventory evidence and audit history"]
+```
+
+Automatic routing does not require technician approval; technician approval concerns the result. Preserve raw identifiers, leading zeroes and unresolved conflicts. Do not use appearance alone or fuzzy decisive identifiers to approve a physical unit. Confidence scores are not automatically calibrated probabilities.
+
+Record the route, model/provider/version, fallback reason, request reference, latency and cost, and link these to matching and confirmation events. These are evidence requirements; no such traces were reviewed in this update. Local processing does not establish phone execution, offline operation, hospital hosting or Saudi data residency.
+
 ## 1. Architectural intent
 
 Biomed-AI is designed as a mobile-first biomedical inventory audit platform. The architecture should support an annual campaign that starts from an existing approved Excel asset list, distributes work by department, records physical verification evidence, and produces a traceable reconciliation output.
@@ -13,7 +35,7 @@ The architecture below reflects confirmed project direction and intentionally se
 - **Campaign baseline:** annual Excel inventory file.
 - **Inventory model:** verify an existing register, do not start from an empty database.
 - **Deployment:** backend hosted on the project owner's server/VPS.
-- **Pilot:** ICU first, then scale if validated.
+- **Validation target:** second-hospital external validation; the earlier ICU-first plan is historical and does not establish completion of an ICU trial.
 - **Department access:** department QR codes.
 - **Administrative control:** only the owner/admin can upload the Excel baseline and create/replace campaign data.
 - **Field participation:** auditors join the active campaign and identify themselves before recording work.
@@ -64,7 +86,7 @@ The architecture below reflects confirmed project direction and intentionally se
 +----------------------+
 ```
 
-The exact backend language/framework, database engine, and storage provider are **not yet finalized** and should be selected based on the MVP codebase, server environment, maintainability, backup requirements, and expected scale.
+The exact deployed backend language/framework, database engine and storage provider were **not verified in this review**. The September unfinalized-design account must not be interpreted as proof that the running system lacks these choices.
 
 ## 4. Core domain model
 
@@ -178,7 +200,7 @@ Recommended behavior:
 - Expired/archived campaign QR links are rejected or shown read-only.
 - Tokens should be opaque and revocable.
 
-Future versions may support asset-level QR/barcode/NFC identification without changing the campaign model.
+The current dossier describes Barcode/QR decoding from images. Department QR entry is a separate mechanism. Asset-level relabeling and NFC remain unverified extensions.
 
 ## 8. Authentication and roles
 
@@ -244,7 +266,7 @@ Production deployment should use TLS/HTTPS, restricted administrative access, ro
 
 ## 12. Architecture decisions still open
 
-The following must be decided from implementation evidence, not guessed into existence:
+The following need reconciliation against deployment evidence. Some may already be implemented; their absence from this documentation is not proof they remain undecided:
 
 - backend framework;
 - database engine;

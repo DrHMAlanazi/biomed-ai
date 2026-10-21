@@ -1,5 +1,7 @@
 # Future Vision
 
+**Reconciled 21 October 2026:** this remains a future-direction document. The owner's current account already includes specialized image/label/code extraction, Excel identity matching and automatic OpenRouter fallback. These must not be read as wholly unstarted future work. Runtime versions and measured outcomes remain unverified in this review; see [status](project-status.md).
+
 ## Vision
 
 Biomed-AI should evolve from an annual inventory helper into a reliable biomedical asset-verification and reconciliation layer that connects the official asset register with what is physically present inside healthcare facilities.
@@ -48,14 +50,11 @@ Potential integration directions:
 
 ### 4. Richer identification methods
 
-Department QR is the practical MVP starting point. Future options may include:
+Department QR is the historical campaign-entry design. The current dossier describes local Barcode/QR decoding and camera-assisted label/serial/model extraction. Additional options may include:
 
-- existing hospital asset barcodes;
 - asset-level QR;
 - NFC tags;
 - RFID where infrastructure justifies it;
-- OCR-assisted reading of labels;
-- camera-assisted serial/model extraction.
 
 The platform should avoid locking the core data model to one identification technology.
 
@@ -66,7 +65,6 @@ Useful AI is the kind that makes technicians faster while keeping them in contro
 Candidate functions:
 - map changing Excel columns automatically;
 - detect probable duplicate records;
-- suggest a baseline record from serial/model/photo evidence;
 - flag statistically unusual location changes;
 - suggest likely departments for unresolved assets based on historical movement;
 - summarize unresolved exceptions for supervisors;

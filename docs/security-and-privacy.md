@@ -1,5 +1,11 @@
 # Security and Privacy
 
+## Current local-first / external fallback boundary — 21 October 2026
+
+The owner reports server-side local inference with automatic direct OpenRouter fallback. This review did not verify deployed security controls or routing configuration. Local processing does not establish hospital/on-phone execution or Saudi residency. External processing is a distinct data-transfer boundary.
+
+Before second-site use, document permitted payloads, crop/minimize images, exclude patient/clinical-screen content, confirm institutional authorization and actual provider/retention settings, and keep keys server-side. Record route/model/provider and fallback reason without logging secrets. Remote errors must remain visible and must not result in false confirmation. A retention setting alone does not establish data residency or institutional approval. These are review requirements, not verified certifications.
+
 ## Scope
 
 Biomed-AI may process operational information about biomedical assets, departments, locations, device identifiers, evidence photos, user identities, and audit history. Even when the system does not contain patient data, that information can still be operationally sensitive and should be handled accordingly.

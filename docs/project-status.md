@@ -1,138 +1,66 @@
 # Project Status
 
-**Last documentation baseline:** 17 September 2026
+**Reviewed:** 21 October 2026 (Asia/Riyadh)  
+**Previous documentation baseline:** 17 September 2026  
+**Evidence review:** [Intilaqa evidence review](intilaqa-evidence-review.md)
 
-## Current stage
+## Current stage and source of knowledge
 
-Biomed-AI is in **MVP / pilot preparation**. The product concept, operating model, core audit workflow, and frontend direction are defined. The first real operational validation is intended to be an ICU pilot before hospital-wide rollout.
+The owner reports a working version on the project server, completed fine-tuning of the specialized model, local-first inference, and automatic direct fallback to OpenRouter when needed. The next intended milestone is external validation in a second hospital. These statements supersede the September description of the project as merely preparing an MVP.
 
-## Confirmed project decisions
+The same operational account appears in the existing Arabic pitch, technical dossier and completed Intilaqa form. Those documents reuse the owner's account; they are not three independent runtime verifications. This review did not inspect the live server, application source, model checkpoints or operational logs.
 
-| Area | Confirmed decision |
-|---|---|
-| Product purpose | Automate annual biomedical equipment inventory verification and reconciliation |
-| Starting dataset | Existing approved annual Excel inventory |
-| Inventory philosophy | Verification of an existing asset register, not blind discovery from an empty database |
-| Frontend | Flutter from the outset |
-| Delivery approach | Mobile-first and ready for later iOS/Android release |
-| Pilot | ICU first |
-| QR strategy | Generate QR per department for campaign access/workflow |
-| Excel control | Only owner/admin uploads the campaign Excel baseline |
-| Participants | Audit staff join the active campaign and identify themselves before recording work |
-| Hosting | Backend on project owner's server/VPS |
-| Temporary target | `biomed-ai.drhmalanazi.com` |
-| Scale reference | Medium hospital, working model around 200 beds and ~1,000 biomedical devices |
-| Expansion | Pilot → refine → IP review/registration → production → full hospital |
+This repository currently contains documentation, not a synchronized copy of the deployed application. Absence of newer results here does **not** establish that newer tests have not occurred. No numerical performance result can be established from the evidence reviewed in this update.
 
-## Operational assumptions
+## Evidence-backed status
 
-These values are design references from the project definition, not measured software results:
+| Area | Current account | Evidence classification / limit |
+|---|---|---|
+| Server operation | Working on the project server | Owner-reported; repeated in submission documents; no runtime inspection |
+| Fine-tuning | Completed for the specialized model | Owner-reported; checkpoint, training configuration, data counts and evaluation logs not reviewed |
+| Inference | Local first; automatic direct OpenRouter fallback on local slowness, failure or unsuitable infrastructure | Owner-reported architecture; routing traces and thresholds not reviewed |
+| Device recognition / OCR | YOLO, PaddleOCR and local Barcode/QR decoding described in technical dossier | Documented component account; recognition and field-level accuracy not established |
+| Identity matching | Extracted identifiers matched to approved Excel; conflicts reviewed | Documented workflow; no adjudicated case-level test export reviewed |
+| Technician confirmation | Technician confirms identity, location and condition after matching | Documented workflow; no attributed confirmation/correction events reviewed |
+| External validation | Second hospital is the next target | No second-site agreement, frozen test manifest or results reviewed |
+| 99% | Target for precision among automatically accepted matches | Not an achieved result; must be reported with coverage, sample size and uncertainty |
+| Time / cost / adoption | Intended evaluation outcomes | No comparable measured baseline or outcome reviewed |
+| TRL | Numeric level left unselected in current form | Do not infer a level from server availability alone |
 
-- hospital size range: 50–300 beds;
-- working design model: ~200 beds;
-- existing inventory: ~1,000 devices;
-- departments: 10–15;
-- maintenance/audit team: ~10–12 technicians;
-- current annual audit cycle: approximately 30–60 days;
-- devices may move between departments without immediate inventory-record updates.
+## Confirmed product direction
 
-## MVP capabilities intended
+- Verify existing registered assets against an approved Excel baseline.
+- Preserve baseline location and observed location separately.
+- Separate recognizing a device type from identifying a particular physical unit.
+- Preserve raw identifiers and leading zeroes; do not silently repair O/0 or I/1.
+- Visual similarity and fuzzy matches can rank candidates, not alone establish unit identity.
+- Do not auto-accept duplicate, conflicting or unreadable decisive identifiers.
+- Technician confirmation is separate from automatic model acceptance and from automatic routing.
+- Keep evidence, changes and accountable user/timestamp records.
+- Local means processing on the project server, not necessarily on the phone, inside the hospital, inside Saudi Arabia or fully offline.
 
-### Administration
-- protected owner/admin login;
-- create a campaign;
-- upload the Excel baseline;
-- validate import;
-- activate/lock/complete campaign;
-- monitor department progress;
-- export reconciliation outputs.
+Flutter remains the September frontend direction. The deployed frontend/backend, database, authentication and storage versions have not been verified in this review and must not be guessed.
 
-### Field audit
-- enter department by QR or campaign navigation;
-- identify auditor;
-- see expected device list;
-- verify device;
-- correct current location;
-- record condition;
-- flag moved/missing/conflicting assets;
-- capture notes/photos where needed;
-- maintain audit trail.
+## Measurement evidence register
 
-### Reporting
-- department completion status;
-- campaign completion status;
-- moved devices;
-- missing devices;
-- condition issues;
-- duplicates/conflicts;
-- final reconciled export.
+The September table marked all metrics “Not measured” **as of that document**. It is superseded by this evidence-availability register; it is not a finding about every later test.
 
-## Items deliberately not claimed as complete
+| Measurement | Current reviewed value | Evidence needed |
+|---|---|---|
+| Device / label detection | Not available for this review | Frozen version, annotated held-out devices and task-specific detection results |
+| OCR serial / asset-ID exact accuracy | Not available for this review | Raw prediction versus independently reviewed reference |
+| Identity precision / coverage / review rate | Not available for this review | Case-level decisions, denominators and adjudication |
+| Technician confirmations / corrections | Not available for this review | Attributed events linked to original suggestions and final decisions |
+| Imported / verified / moved / missing assets | Not available for this review | Import report and reconciled campaign export |
+| Fallback correctness / frequency | Not available for this review | Local and fallback traces including induced failure tests |
+| Latency / technician time / cost | Not available for this review | Comparable timed runs and actual operating costs |
+| Application failures / recovery | Not available for this review | Error, retry, integrity and restore test records |
+| Second-hospital performance | Not available for this review | Locked external dataset, approved scope and signed findings |
 
-Until code and deployment evidence exist in this repository, the following must **not** be represented as implemented merely because they are planned:
+No zero values, accuracy percentages or device counts have been substituted for missing evidence.
 
-- production-grade backend;
-- finalized database schema;
-- offline-first synchronization;
-- native iOS/Android builds;
-- hospital ERP/CMMS integration;
-- automated AI device recognition;
-- production SSO;
-- push notifications;
-- analytics/forecasting;
-- measured time savings;
-- measured error reduction;
-- measured financial benefit.
+## Next milestone
 
-## Decisions still required
+Reuse the existing application package. Add a redacted evidence bundle for the deployed release and a case-level validation report if available; secure a second-site evaluation scope and freeze the version, identifiers, split and thresholds before external testing. See [protocol](pilot-protocol.md) and [submission review](intilaqa-evidence-review.md).
 
-1. Final backend framework and API stack.
-2. Database engine and migration strategy.
-3. Photo/object storage method.
-4. Exact authentication model for field auditors.
-5. Excel schema mapping and required column rules.
-6. Condition-status vocabulary.
-7. Formal criteria for declaring an asset missing.
-8. Department completion approval rules.
-9. Pilot acceptance thresholds.
-10. Backup, retention, and disaster-recovery policy.
-11. Production hosting topology.
-12. Whether/when to integrate with existing hospital enterprise systems.
-
-## Pilot evidence register
-
-The table below should be populated only with measured data.
-
-| Metric | Baseline | Pilot result | Method / evidence | Status |
-|---|---:|---:|---|---|
-| ICU expected assets | TBD | TBD | Approved inventory import | Not measured |
-| ICU verified assets | TBD | TBD | Campaign audit | Not measured |
-| Moved devices detected | TBD | TBD | Audit events | Not measured |
-| Missing devices | TBD | TBD | Final exception review | Not measured |
-| Average time per asset | TBD | TBD | Timestamp analysis | Not measured |
-| Total ICU audit time | TBD | TBD | Campaign timestamps | Not measured |
-| Import errors | TBD | TBD | Import validation report | Not measured |
-| Manual corrections | TBD | TBD | Reconciliation log | Not measured |
-| App failures | TBD | TBD | Error log | Not measured |
-
-## Current definition of done for the pilot-ready MVP
-
-The MVP is pilot-ready when:
-
-- approved Excel data can be imported safely;
-- import problems are visible before activation;
-- ICU devices are grouped correctly;
-- ICU QR opens the correct campaign/department;
-- auditors can identify themselves;
-- each asset can receive a resolved audit status;
-- moved devices preserve baseline and verified locations;
-- evidence can be captured without data loss;
-- every material action has user/time traceability;
-- department progress is accurate;
-- results can be exported for reconciliation;
-- backup/recovery for the pilot dataset has been tested;
-- no critical known defect can silently corrupt audit data.
-
-## Documentation rule
-
-Whenever implementation changes a confirmed assumption or workflow, update the relevant document in the same change/commit. Documentation should describe the product that exists, not the product everyone vaguely remembers from three meetings ago.
+This update changes documentation only. It does not alter deployment, train models, execute a hospital test, submit an application or assign a numeric TRL.

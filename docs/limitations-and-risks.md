@@ -1,5 +1,7 @@
 # Limitations and Risks
 
+**Status reconciled 21 October 2026:** server operation, completed fine-tuning and local-first automatic fallback are owner-reported. Below are risk controls, not evidence that deployed controls passed testing. The next evaluation target is a second hospital; earlier ICU/MVP language is historical.
+
 Biomed-AI solves a real operational problem, but it does not abolish physics, human error, or bad source data. This document records the main limitations and failure modes that should remain visible during design and deployment.
 
 ## 1. Source-data quality
@@ -98,9 +100,9 @@ It is easy to turn the MVP into a CMMS, procurement platform, maintenance schedu
 
 **Mitigation:** protect the pilot scope. Prove the core annual-audit workflow first.
 
-## 17. AI-specific risks (future)
+## 17. AI-specific risks in the current reported architecture
 
-Future AI functions may misread labels, suggest the wrong device match, or overstate confidence.
+The current described extraction and matching functions may misread labels, confuse visually identical units, accept an outside-register device or overstate confidence. Automatic external fallback also changes the data-processing boundary. No case-level results were reviewed to quantify these risks.
 
 **Mitigation:** AI remains assistive; inventory-changing actions require visible human confirmation and traceability.
 
@@ -110,7 +112,7 @@ A technically functional system may still conflict with local hospital policies,
 
 **Mitigation:** complete institutional approval/security review before production deployment and integration.
 
-## Risk priority before ICU pilot
+## Risk priority before external validation
 
 The highest-priority risks to close before real use are:
 

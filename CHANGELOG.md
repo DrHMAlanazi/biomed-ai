@@ -2,6 +2,15 @@
 
 All notable project changes should be recorded here as the implementation develops.
 
+## 2026-10-21 — Reconcile operational account and Intilaqa evidence
+
+- Replace the stale MVP-only status with the owner's current server-deployment, completed fine-tuning and local-first automatic OpenRouter account, explicitly distinguished from runtime verification.
+- Reuse the existing Arabic form, pitch and technical dossier; add a claims/evidence/submission gap review.
+- Update external validation, identity precision, coverage, independent ground truth and separate technician-confirmation evidence requirements.
+- Reconcile README, architecture, workflow, roadmap, security and AI risk descriptions.
+- Do not infer that newer tests never occurred from the absence of logs in this documentation repository.
+- No runtime code, deployed configuration, model weights, hospital data or application submission changed. No live-server or hospital test was executed.
+
 ## 2026-09-17 — Documentation baseline
 
 ### Added

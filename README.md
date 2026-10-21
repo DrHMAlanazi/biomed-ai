@@ -1,124 +1,52 @@
 # Biomed-AI
 
-**Biomedical Inventory Audit Automation**
+**الحصر الذكي للتجهيزات الطبية والتحقق من هويتها**  
+Biomedical equipment inventory verification and reconciliation.
 
-Biomed-AI is a mobile-first system for automating and controlling the annual biomedical equipment inventory audit in hospitals.
+> **Status reviewed 21 October 2026:** the owner reports a working server deployment, completed specialized-model fine-tuning, local-first inference and automatic OpenRouter fallback. The next target is external validation in a second hospital. This repository holds documentation; runtime and model artifacts were not inspected in this review. **99% is a target, not an established result.**
 
-The project is designed around a practical constraint: the hospital already has an Excel inventory and does **not** need to rediscover every device from an empty database. The annual Excel file is imported as the source of truth for a new audit campaign, and the system verifies what exists in the field, where it is now, and what condition it is in.
+## Product
 
-> Current status: **MVP / pilot preparation**. The first operational pilot is planned for the ICU before hospital-wide rollout.
+Biomed-AI connects an approved Excel asset register with physical devices observed by biomedical engineering staff. Mobile capture supports device/label/code reading; an identity engine matches extracted fields to the register, surfaces conflicts and presents evidence. The technician confirms identity, location and condition, and the workflow preserves changes and audit history.
 
-## Problem
+Recognizing a device category does not identify a specific unit. Decisive identifiers require uniqueness/conflict checks; unclear or conflicting cases require review.
 
-Biomedical equipment inventories are commonly maintained in spreadsheets, while devices move between departments during daily operations. During annual inventory, teams must reconcile the spreadsheet against physical reality, often over several weeks, with repeated manual checking, location uncertainty, missing devices, and fragmented evidence.
+## Current processing account
 
-Biomed-AI is intended to reduce that friction by turning the inventory campaign into a controlled digital workflow.
+1. Capture device, nameplate or barcode/QR evidence.
+2. Route to local processing on the project server: specialized YOLO, PaddleOCR and Barcode/QR decoding as described in the existing technical dossier.
+3. Automatically route to OpenRouter if local processing is slow, unavailable or unsuitable.
+4. Apply the same Excel identity/conflict rules to either inference path.
+5. Obtain technician confirmation and record the inventory action.
 
-## Core objectives
+Fallback is automatic; technician confirmation concerns the inventory result. Visual embeddings, such as MobileNetV3, are described as optional candidate ranking, not proof of unit identity. The exact deployed versions and routing thresholds still need a release manifest.
 
-- Import the hospital's existing annual Excel inventory as the campaign baseline.
-- Group and present assets by department.
-- Generate department-level QR entry points for audit teams.
-- Verify each registered asset in the field.
-- Record current department/location and operational condition.
-- Capture supporting photos when required.
-- Identify moved, missing, duplicated, or otherwise discrepant assets.
-- Maintain a traceable audit history by user, department, asset, and timestamp.
-- Produce a clean post-audit reconciliation report.
-- Scale from one ICU pilot to a full hospital inventory campaign.
+## Evidence and submission
 
-## Operating model
+The existing Arabic Intilaqa form, pitch deck and technical dossier are reused. They describe the implementation and planned validation; they do not establish measured performance.
 
-1. The project owner/admin starts a new inventory campaign.
-2. The owner/admin uploads the approved Excel inventory file.
-3. The system validates and normalizes the imported asset data.
-4. Assets are organized by department.
-5. A QR code is generated for each department.
-6. Audit staff enter the active campaign, identify themselves, and begin the assigned department.
-7. Each asset is confirmed, relocated, flagged, or documented as appropriate.
-8. The system records evidence and discrepancies.
-9. Progress dashboards show completion by department and campaign.
-10. Final reconciliation produces verified inventory data and exception lists.
-
-## Design principles
-
-- **Excel-first, not empty-database-first.** Existing hospital inventory remains the baseline at the start of each annual campaign.
-- **Verification over discovery.** The system verifies registered assets rather than pretending the hospital has no existing asset register.
-- **Mobile-first.** Flutter is the frontend foundation from the outset to support web/mobile workflows and rapid iOS/Android delivery later.
-- **Human-in-the-loop.** Field staff confirm what physically exists; automation organizes, validates, tracks, and reports.
-- **Auditability.** Every relevant action should be attributable and time-stamped.
-- **Minimal friction.** The annual audit should become easier for technicians, not another bureaucratic ceremony with a prettier login screen.
-
-## Expected MVP scope
-
-- Owner/admin authentication.
-- Admin-only Excel upload.
-- Inventory campaign/session creation.
-- Department list and progress status.
-- Department QR generation.
-- Auditor identification when joining a campaign.
-- Asset verification workflow.
-- Asset status and location correction.
-- Photo evidence.
-- Missing/moved/discrepancy handling.
-- Campaign progress dashboard.
-- Exportable reconciliation results.
-
-## Initial deployment assumptions
-
-| Item | Planning assumption |
-|---|---:|
-| Hospital size | 50–300 beds |
-| Working design reference | ~200 beds |
-| Existing biomedical inventory | ~1,000 registered devices |
-| Departments | 10–15 |
-| Maintenance/audit team | 10–12 technicians |
-| Current annual audit duration | 30–60 days |
-
-These are planning assumptions, not claimed pilot results.
-
-## Pilot strategy
-
-The first pilot is intentionally limited to the **ICU**. The purpose is to validate the workflow, data model, QR approach, evidence capture, and reconciliation logic before scaling to the entire hospital.
-
-Success in the ICU pilot should be followed by workflow refinement, documentation of measured outcomes, intellectual-property review/registration as appropriate, production hardening, and hospital-wide rollout.
-
-## Technology direction
-
-| Layer | Direction |
-|---|---|
-| Frontend | Flutter, mobile-first |
-| Backend | Hosted on the project owner's server/VPS |
-| Data intake | Excel import |
-| Identification | Department QR + asset verification workflow |
-| Evidence | Structured status/location data + photos |
-| Reporting | Campaign progress + reconciliation/export |
-| Temporary deployment target | `biomed-ai.drhmalanazi.com` |
-
-Backend framework, database engine, storage architecture, and production hosting topology remain implementation decisions and should not be treated as finalized until the MVP codebase is reviewed.
-
-## Repository documentation
-
-- [`docs/architecture.md`](docs/architecture.md) — proposed system architecture and data boundaries.
-- [`docs/audit-workflow.md`](docs/audit-workflow.md) — end-to-end annual inventory workflow.
-- [`docs/project-status.md`](docs/project-status.md) — current state, confirmed decisions, unknowns, risks, and measurable outcomes still required.
-- [`docs/roadmap.md`](docs/roadmap.md) — phased roadmap from pilot to production.
-- [`docs/limitations-and-risks.md`](docs/limitations-and-risks.md) — known weaknesses and operational risks.
-- [`docs/future-vision.md`](docs/future-vision.md) — long-term product direction.
-- [`docs/security-and-privacy.md`](docs/security-and-privacy.md) — security, credential, and data-handling principles.
-- [`docs/ip-and-governance.md`](docs/ip-and-governance.md) — ownership, documentation, and IP strategy.
+- [Current status and evidence limits](docs/project-status.md)
+- [Intilaqa claims, existing files and essential gaps](docs/intilaqa-evidence-review.md)
+- [Architecture and evidence boundaries](docs/architecture.md)
+- [Second-hospital validation protocol](docs/pilot-protocol.md)
+- [Field audit workflow](docs/audit-workflow.md)
+- [Roadmap](docs/roadmap.md)
+- [Risks](docs/limitations-and-risks.md)
+- [Security and privacy](docs/security-and-privacy.md)
+- [IP and governance](docs/ip-and-governance.md)
+- [Future vision](docs/future-vision.md)
 
 ## Results policy
 
-This repository distinguishes between **confirmed design decisions**, **planning assumptions**, and **measured pilot results**.
+Separate owner-reported implementation, documented design, measured outcomes, derived calculations, user feedback and targets. Unavailable logs do not prove that tests never happened. Publish numerical claims only with versions, sample size, denominators, method and traceable evidence.
 
-No performance percentage, time saving, accuracy figure, or financial impact should be presented as a result until it has been measured during a real pilot and documented with its method.
+The 99% target refers to correct automatically accepted identity matches divided by all automatically accepted identity matches. Report coverage and referral rate alongside it. Technician-corrected outcomes are a separate measure.
 
-## Ownership and use
+## Repository and ownership
 
-This is a private development repository. No open-source license is granted at this stage. Project materials should not be redistributed or reused outside authorized collaboration without the owner's approval.
+The September 2026 MVP/ICU preparation baseline is historical. It must not override the current owner-reported operational status. The deployed source, model weights, database migrations and release configuration are not present in the reviewed tree; this documentation update does not synchronize those assets.
 
----
+Private, owner-controlled project. No open-source license is granted. Keep secrets, patient information and real hospital inventory/evidence out of commits.
 
-**Project owner:** Hamed Alanazi  
-**Repository:** `DrHMAlanazi/biomed-ai`
+**Project owner:** Hamed Mohammed Alanazi  
+**Repository:** DrHMAlanazi/biomed-ai

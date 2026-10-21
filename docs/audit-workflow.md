@@ -1,5 +1,15 @@
 # Annual Biomedical Inventory Audit Workflow
 
+**Reconciled 21 October 2026:** the current owner-reported version includes local-first device/label/code processing and automatic OpenRouter fallback. This document describes the workflow contract; event-level execution evidence was not reviewed. See [status](project-status.md).
+
+## Image-assisted identity and human confirmation
+
+At physical verification, capture the device, label or code as needed. The current technical dossier describes local YOLO/PaddleOCR/Barcode processing; the router falls back automatically to OpenRouter if local processing is slow, unavailable or unsuitable. Both paths use the same Excel identity and conflict rules.
+
+Preserve raw identifiers and leading zeroes. Device/model recognition and visual candidate ranking do not identify the physical unit. Duplicate, conflicting or unreadable identifiers require review; fuzzy matching alone cannot approve a decisive identifier.
+
+Keep the system decision before technician intervention separate from the final technician-confirmed identity, location and condition. Link suggestion, evidence, user, timestamp, correction/reason and export. No attributed confirmation logs were reviewed here; documented workflow is not proof of observed confirmation. Automatic fallback is separate from technician approval.
+
 ## Purpose
 
 This document defines the intended operational workflow for a Biomed-AI inventory campaign. The central rule is simple: **the approved annual Excel inventory is the starting baseline, and the field audit verifies reality against that baseline.**

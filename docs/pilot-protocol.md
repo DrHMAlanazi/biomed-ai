@@ -1,157 +1,88 @@
-# ICU Pilot Protocol
+# Validation Protocol — Second Hospital
 
-## Objective
+**Updated:** 21 October 2026  
+**Status:** evaluation protocol, not a results report.
 
-Validate whether Biomed-AI can safely and usefully support a real biomedical inventory audit in one department before hospital-wide deployment.
+## Scope and provenance
 
-The ICU pilot is intended to test workflow, data integrity, traceability, usability, and reconciliation quality. It is not a demonstration staged only to produce attractive screenshots.
+The September ICU protocol was an initial planning baseline. The current owner-reported system is deployed, specialized-model fine-tuning is complete, and local inference automatically falls back to OpenRouter when needed. The next target is a second hospital. This does not establish that a previous ICU study was completed, or that no newer tests exist.
 
-## Pilot scope
+Reuse the method in `06_Technical_Validation_and_Evidence_AR.docx` (12 October 2026). Before execution, agree the second site's scope, reviewer roles, coverage requirement, sample size and acceptance rules.
 
-- One active inventory campaign.
-- ICU department only.
-- Approved annual Excel inventory as baseline.
-- Real field verification by authorized biomedical staff.
-- Department QR used as the entry point.
-- Asset status/location/condition recorded through Biomed-AI.
-- Evidence photos used selectively where they improve reconciliation.
+## Freeze and prevent leakage
 
-## Preconditions
+- Record application release, model/checkpoint hashes, dependencies, inference configuration, routing triggers and matching thresholds.
+- Freeze an approved Excel baseline and record its version/hash without committing real hospital data.
+- Split by physical_device_id; keep every image/crop/session for a unit in the same partition.
+- Exclude second-site test units from training and threshold tuning before evaluation. Check duplicates and near-duplicates across partitions.
+- Existing Excel rows are legitimate matching input; ground-truth answers and reviewers' notes must not leak into extraction.
+- Record actual counts of sites, units, models and images; planning collection targets are not dataset counts.
+- Choose thresholds on development validation data. Changes after test inspection require a separate later evaluation.
 
-The pilot should not begin until:
+## Reference and comparisons
 
-- Excel import validation is working;
-- ICU baseline asset count is known;
-- duplicate identifiers are surfaced;
-- admin access is protected;
-- auditor attribution is working;
-- department progress calculation is tested;
-- evidence upload failures are visible;
-- backup and restore have been tested;
-- final export can be generated;
-- critical defects are resolved.
+An authorized biomedical reviewer establishes physical unit identity from the device and approved register; a second reviewer adjudicates conflicts. Ground truth must be recorded independently of the model proposal. Technician acceptance alone is not an independent correctness reference.
 
-## Data collected before pilot
+Compare equivalent cases under A manual work, B local processing and C OpenRouter. Also evaluate the actual routed end-to-end system, including automatic fallback. Counterbalance or randomize task order to limit learning effects. Record hardware, phone, conditions, operator and network.
 
-Record the baseline:
+Include similar units of the same model, moved devices, duplicate identifiers, unreadable/reflective labels, leading zeroes, O/0 and I/1 ambiguity, conflicting serial/asset IDs and devices outside the register.
 
-- source Excel filename/version/date;
-- number of ICU asset records;
-- known duplicate/invalid records;
-- known devices already believed to be outside ICU;
-- existing manual audit procedure;
-- typical personnel involved;
-- any available historical duration for comparable ICU inventory work.
+## Case-level record
 
-## Measurements during pilot
+For each attempt retain, under institutional access controls:
 
-For each asset where feasible:
+- case_id, physical_device_id, site_id, session_id and timestamps;
+- release/model/checkpoint, split and image/evidence reference;
+- raw and parsed fields, candidates, matching/conflict reasons and threshold;
+- route, fallback reason, model_id/provider/request_id when available, latency and cost;
+- system decision **before** technician intervention: auto-accept, review or no-match;
+- independent reference and adjudication, with disagreement reasons;
+- technician user/event ID, confirmation or correction, final identity/location/condition;
+- save status, retries, idempotency/conflict outcome and export linkage.
 
-- start/verification timestamps;
-- final audit status;
-- baseline department;
-- verified department;
-- condition category;
-- whether evidence was required;
-- whether manual correction/review was required.
+Retain failed and referred cases; do not report only successful examples. Redact identifiers in submission samples and keep controlled originals outside Git.
 
-System-level measurements:
+## Metrics
 
-- total ICU audit duration;
-- number of participating auditors;
-- import errors;
-- application errors/crashes;
-- failed/retried API operations;
-- failed photo uploads;
-- unresolved conflicts;
-- number of reopened records;
-- number of records requiring supervisor review.
+| Metric | Definition / reporting rule |
+|---|---|
+| Device recognition | Report detection/category performance separately; does not establish unit identity |
+| OCR exact field accuracy | Exact correct serial or asset-ID fields / declared eligible reference fields; disclose unreadable/missing policy |
+| Identity precision | Independently correct auto-accepted identities / all auto-accepted identities, before technician correction |
+| Coverage | Auto-accepted cases / all eligible cases |
+| Review rate | Referred cases / all eligible cases; report no-match separately and define mutually exclusive decisions |
+| Out-of-register false acceptance | Outside-register units wrongly matched / tested outside-register units |
+| Technician confirmation | Attributed confirmed actions / actions requiring confirmation; disclose pending and correction counts |
+| Final identity accuracy | Correct final identities after human review / declared evaluated final decisions; never substitute for automatic precision |
+| Latency / work time | p50/p95 inference and end-to-end latency; measure active technician work separately from session duration |
+| Cost | Actual inference, hosting and review costs / approved assets, with period and included costs declared |
+| Integrity | Failures, retries, duplicate writes, lost actions, conflicting updates and export reconciliation |
 
-## Outcome categories
+The **99% precision target** must be paired with a pre-agreed useful coverage requirement, sample size and confidence interval. No coverage threshold has been supplied in the reviewed evidence. Do not treat multiple images of a unit as independent successes. For illustration only, 299 independent accepted cases with zero errors yield an exact one-sided 95% binomial lower bound of 0.05^(1/299), about 99.00%; this is neither observed evidence nor a universal sample-size rule.
 
-At close of pilot, report at least:
+## Functional and fallback checks
 
-- baseline assets;
-- verified at expected location;
-- moved assets;
-- condition issues;
-- final missing assets;
-- duplicate/conflicting records;
-- unresolved items;
-- total completed records;
-- total audit time;
-- average recorded verification time where measurement quality permits it.
+Record observed pass/fail, run time, release and redacted evidence for:
 
-## User feedback
+1. Local success through matching and attributed technician confirmation.
+2. Forced local timeout/failure causing automatic fallback without manual authorization.
+3. Unsuitable local-request handling under the actual configured rule.
+4. OpenRouter failure, retry and safe unresolved state; no false successful save.
+5. Duplicate/conflicting identifiers blocked from automatic acceptance.
+6. Repeated submission and concurrent edits preserving a single attributable outcome.
+7. Export reconciled to events, preserved baseline and current location.
+8. Access control, evidence handling and tested backup restore.
 
-Collect structured feedback from participating technicians:
+These are required evidence checks, not claims that the deployed system passed them.
 
-1. Which step was slowest?
-2. Which step was confusing?
-3. Did the device list match the field reality?
-4. Was finding/matching moved assets easier or harder than the existing process?
-5. Were any required fields unnecessary?
-6. Was any important field missing?
-7. Did photo capture help or obstruct?
-8. Did connectivity cause lost/repeated work?
-9. Would the workflow remain practical in a larger department?
-10. What single change would most improve the next audit?
+## Readiness and stop rules
 
-## Comparison with existing process
+Agree site access, reference register, authorized reviewers, image-use permissions, data routing, support and recovery before external execution. Pause on silent data loss, corrupted baseline, untraceable approvals, unauthorized access or unsafe matching. Document defects and retesting.
 
-Where a defensible comparison is possible, document:
+The second hospital is a requested next step. This review has not established site authorization, frozen test readiness or successful completion.
 
-- total time;
-- number of reconciliation corrections;
-- ability to identify moved devices;
-- quality of audit trail;
-- number of unresolved records;
-- manual spreadsheet handling required after field work.
+## Deliverables and classifications
 
-Do not claim superiority where the baseline method was not measured comparably.
+Produce a release-linked case export, analysis with denominators/uncertainty, defect log, redacted workflow examples and a signed expand/retest/pause recommendation.
 
-## Preliminary acceptance criteria
-
-Exact numerical thresholds should be approved before the formal pilot. Regardless of thresholds, the following are mandatory qualitative gates:
-
-- no silent loss of confirmed audit actions;
-- no corruption/overwrite of the original Excel baseline;
-- every material record change is attributable;
-- moved assets preserve both baseline and verified location;
-- unresolved conflicts remain visible;
-- final export matches the campaign state;
-- backup restore succeeds;
-- no critical security defect permits unauthorized administrative control.
-
-## Stop conditions
-
-Pause the pilot if any of the following occurs:
-
-- evidence of data corruption;
-- repeated silent save failures;
-- incorrect asset-to-record matching at scale;
-- inability to restore from backup after a serious failure;
-- unauthorized access to admin functionality;
-- progress counters materially disagree with record state;
-- a defect could cause real inventory decisions to be based on false data.
-
-## Post-pilot deliverables
-
-- completed metrics table in `docs/project-status.md`;
-- pilot findings summary;
-- defect list prioritized by severity;
-- workflow changes required before expansion;
-- screenshots/examples with sensitive data redacted;
-- decision: repeat ICU pilot, expand to another department, or pause for redesign;
-- IP/governance checkpoint before broad disclosure where appropriate.
-
-## Result classification
-
-Every post-pilot claim should be labeled as one of:
-
-- **Measured result** — directly observed and supported by recorded evidence.
-- **Derived result** — calculated from measured data, with formula/method documented.
-- **User feedback** — subjective participant observation.
-- **Hypothesis** — proposed benefit not yet established.
-
-That classification should follow the project into presentations, reports, innovation submissions, and future product materials.
+Classify every claim as owner-reported implementation, documented design, measured result, derived result, user feedback or target/hypothesis. Do not backfill missing results with zeroes. Retain the initial external results separately from subsequent retraining.
