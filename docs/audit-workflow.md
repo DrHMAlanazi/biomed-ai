@@ -1,10 +1,12 @@
 # Annual Biomedical Inventory Audit Workflow
 
-**Reconciled 21 October 2026:** the current owner-reported version includes local-first device/label/code processing and automatic OpenRouter fallback. This document describes the workflow contract; event-level execution evidence was not reviewed. See [status](project-status.md).
+**Reviewed 24 December 2026.** The opening steps describe the running release. The campaign phases below define the intended audit process. See the [deployment review](project-status.md) for its limits.
 
 ## Image-assisted identity and human confirmation
 
-At physical verification, capture the device, label or code as needed. The current technical dossier describes local YOLO/PaddleOCR/Barcode processing; the router falls back automatically to OpenRouter if local processing is slow, unavailable or unsuitable. Both paths use the same Excel identity and conflict rules.
+Sign in, select the assigned work and scan the department QR code. Capture the equipment label or enter the identifier manually. For a photo, local Tesseract OCR proposes a reading. The server can request a second reading through OpenRouter under the [routing rules](architecture.md). A reading is a suggestion for review.
+
+The lookup compares the entered value with the serial number, equipment ID and company number in the campaign register. It uppercases Latin letters and ignores punctuation and spacing. If several records match, use a unique identifier or request administrator review. Confirm the physical unit, location and condition before saving.
 
 Preserve raw identifiers and leading zeroes. Device/model recognition and visual candidate ranking do not identify the physical unit. Duplicate, conflicting or unreadable identifiers require review; fuzzy matching alone cannot approve a decisive identifier.
 
@@ -61,12 +63,12 @@ Progress should be calculated from the imported baseline plus explicitly documen
 
 ## Phase 2 — Auditor enters a department
 
-1. Auditor scans the department QR or opens the department from the campaign list.
-2. Auditor identifies themselves according to the active authentication model.
-3. The system displays the expected asset list and progress counters.
-4. Auditor begins physical verification.
+1. The auditor signs in and selects an assigned task.
+2. The auditor scans the QR code for that department. The application checks the assignment and campaign before opening the session.
+3. Review the expected asset list and progress counters.
+4. Begin physical verification.
 
-The auditor identity must be captured with every meaningful audit action. Shared anonymous changes would defeat half the point of having an audit trail, a minor detail spreadsheets traditionally handle by pretending nobody ever makes mistakes.
+Link each material action to the auditor and session so reviewers can trace later corrections.
 
 ## Phase 3 — Verify each asset
 
@@ -84,14 +86,14 @@ Record:
 ### B. Found in another department/location
 
 Record:
-- status = moved;
+- status = relocated (found outside the registered department);
 - baseline location;
 - verified current location;
 - optional transfer/context note;
 - evidence where required;
 - auditor and timestamp.
 
-The asset should not disappear from one list and magically reappear in another without preserving the movement trail.
+Preserve the baseline location and the new observation together so the movement remains traceable.
 
 ### C. Found with a condition/problem
 

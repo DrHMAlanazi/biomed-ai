@@ -1,92 +1,67 @@
-# System Architecture
+# System architecture
 
-**Status update: 21 October 2026.** The owner reports a running server version with completed fine-tuning, local-first inference and automatic OpenRouter fallback. The exact deployed implementation has not been inspected in this review. The domain structures below remain design guidance, not a code/schema certification. See [current status](project-status.md).
+**Deployment review · 24 December 2026**  
+[Release evidence and limits](project-status.md) · [Field workflow](audit-workflow.md)
 
-## Current inference and identity boundary
+## Label reading and identity review
 
-The existing Arabic technical dossier describes specialized YOLO, PaddleOCR and local Barcode/QR decoding; optional visual embeddings rank candidates. Inference runs locally on the project server first and automatically routes to OpenRouter when local infrastructure is slow, unavailable or unsuitable. Exact versions, thresholds and trigger traces require deployment evidence.
+The deployed label reader starts with Tesseract on the application server. The server also supports a separate local inference service, but the inspected configuration selected the built-in reader. The October dossier describes a different model pipeline. See the [historical evidence review](intilaqa-evidence-review.md).
+
+The server can automatically request a second reading through OpenRouter when **any** of these conditions holds.
+
+- No serial number is available, including when the local reading fails.
+- The reader does not detect a label.
+- Local OCR confidence is below **0.90**.
+
+The threshold controls routing. Local confidence is derived from recognized word scores. A score of 0.90 does not mean that the equipment match has a 90% probability of being correct.
 
 ```mermaid
 flowchart TD
-  A["Mobile capture"] --> R["Inference router"]
-  R --> L["Local processing"]
-  R --> O["OpenRouter fallback"]
-  L --> I["Excel identity and conflict checks"]
-  O --> I
-  E["Approved Excel baseline"] --> I
-  I --> T["Technician confirmation"]
-  T --> H["Inventory evidence and audit history"]
+  A["Label photo"] --> B["Tesseract OCR"]
+  B --> C{"Serial present, label detected and confidence at least 0.90?"}
+  C -->|Yes| D["Proposed identifier"]
+  C -->|No| E["Request OpenRouter reading when available"]
+  E -->|Reading available| D
+  E -->|No usable reading| F["Review local result, retry or enter manually"]
+  F --> D
+  D --> G["Compare with the approved register"]
+  G --> H{"Matching records"}
+  H -->|One| I["Technician checks unit, location and condition"]
+  H -->|More than one| J["Request a unique identifier or supervisor review"]
+  H -->|None| K["Review as unregistered"]
 ```
 
-Automatic routing does not require technician approval; technician approval concerns the result. Preserve raw identifiers, leading zeroes and unresolved conflicts. Do not use appearance alone or fuzzy decisive identifiers to approve a physical unit. Confidence scores are not automatically calibrated probabilities.
+A usable remote reading can replace the local suggestion. If the remote attempt fails, the application can retain an available local result. If neither reader produces a result, the technician can retry or enter an identifier manually. Each path still requires an authorized human decision.
 
-Record the route, model/provider/version, fallback reason, request reference, latency and cost, and link these to matching and confirmation events. These are evidence requirements; no such traces were reviewed in this update. Local processing does not establish phone execution, offline operation, hospital hosting or Saudi data residency.
+For evaluation, record the processing route, fallback reason, release and model identification, latency and cost separately from the operator's final decision. The deployment review did not inspect individual requests or establish provider performance. See [privacy considerations](security-and-privacy.md).
 
 ## 1. Architectural intent
 
-Biomed-AI is designed as a mobile-first biomedical inventory audit platform. The architecture should support an annual campaign that starts from an existing approved Excel asset list, distributes work by department, records physical verification evidence, and produces a traceable reconciliation output.
+A hospital imports an approved Excel register, assigns the field audit by department and reconciles physical observations with the baseline. The sections below distinguish the reviewed software from recommended controls and future design work.
 
-The architecture below reflects confirmed project direction and intentionally separates confirmed choices from implementation decisions that are still open.
+## 2. Deployed application
 
-## 2. Confirmed architectural decisions
-
-- **Frontend:** Flutter from the outset.
-- **Primary workflow:** mobile-first field audit.
-- **Campaign baseline:** annual Excel inventory file.
-- **Inventory model:** verify an existing register, do not start from an empty database.
-- **Deployment:** backend hosted on the project owner's server/VPS.
-- **Validation target:** second-hospital external validation; the earlier ICU-first plan is historical and does not establish completion of an ICU trial.
-- **Department access:** department QR codes.
-- **Administrative control:** only the owner/admin can upload the Excel baseline and create/replace campaign data.
-- **Field participation:** auditors join the active campaign and identify themselves before recording work.
+- **Client** — React web interface with an Excel import and export workflow.
+- **Server** — Node.js and Express with PostgreSQL.
+- **Scope** — facility, campaign, department and operator assignment.
+- **Field entry** — sign in, choose assigned work and scan the department QR code.
+- **Review** — read the label, check the proposed identifier and record the technician's decision.
+- **Reporting** — track departmental progress and distinguish the registered location from the observed location.
 
 ## 3. Logical components
 
-```text
-+---------------------------+
-| Owner / Admin             |
-| - authenticate            |
-| - create campaign         |
-| - upload Excel            |
-| - review progress         |
-+-------------+-------------+
-              |
-              v
-+---------------------------+
-| Flutter Client            |
-| - admin screens           |
-| - department workflow     |
-| - QR entry                |
-| - asset verification      |
-| - photo capture           |
-| - discrepancy handling    |
-+-------------+-------------+
-              |
-              | HTTPS API
-              v
-+---------------------------+
-| Backend API               |
-| - auth / authorization    |
-| - campaign service        |
-| - Excel import service    |
-| - asset service           |
-| - audit event service     |
-| - report/export service   |
-+------+------+-------------+
-       |      |
-       |      +----------------------+
-       v                             v
-+----------------------+   +----------------------+
-| Relational datastore |   | Object/file storage  |
-| campaigns            |   | evidence photos      |
-| departments          |   | generated exports    |
-| assets               |   +----------------------+
-| audit events         |
-| users/auditors       |
-+----------------------+
+```mermaid
+flowchart TD
+  A["Campaign administrator"] --> C["React web client"]
+  B["Field technician"] --> C
+  C --> D["Express API"]
+  D --> E["PostgreSQL"]
+  D --> F["Label reading"]
+  D --> G["Evidence handling"]
+  E --> H["Campaign and department reports"]
 ```
 
-The exact deployed backend language/framework, database engine and storage provider were **not verified in this review**. The September unfinalized-design account must not be interpreted as proof that the running system lacks these choices.
+The domain model below is a design reference. Storage policies, authorization controls and complete offline operation require separate verification.
 
 ## 4. Core domain model
 
@@ -159,7 +134,7 @@ A useful MVP state model is:
 
 - `pending` — imported but not yet audited;
 - `verified` — found in expected department and accepted;
-- `moved` — found, but current department/location differs from baseline;
+- `relocated` — found in a different department from the baseline;
 - `condition_issue` — found, but condition requires attention;
 - `missing` — not found after the defined search process;
 - `duplicate_or_conflict` — identifier conflicts with another record/device;
@@ -195,12 +170,12 @@ A department QR should identify a route/token for the active campaign and depart
 
 Recommended behavior:
 
-- QR opens the relevant department audit view.
-- User still identifies/authenticates as required.
+- An authenticated operator selects an assigned task before scanning the department QR.
+- The application verifies the assignment before opening the audit view.
 - Expired/archived campaign QR links are rejected or shown read-only.
 - Tokens should be opaque and revocable.
 
-The current dossier describes Barcode/QR decoding from images. Department QR entry is a separate mechanism. Asset-level relabeling and NFC remain unverified extensions.
+The department QR code opens an assigned audit context. It does not establish equipment identity. General barcode recognition on equipment labels and NFC-based workflows were outside the verified scope.
 
 ## 8. Authentication and roles
 
@@ -214,8 +189,8 @@ The current dossier describes Barcode/QR decoding from images. Department QR ent
 - manage configuration.
 
 ### Auditor/Technician
-- enter or authenticate into an active campaign;
-- identify themselves;
+- sign in and choose assigned work;
+- scan the assigned department QR;
 - audit assigned/accessible departments;
 - record verification and discrepancies;
 - attach evidence.
@@ -229,7 +204,7 @@ The current dossier describes Barcode/QR decoding from images. Department QR ent
 
 ## 9. Offline and weak-connectivity consideration
 
-Hospital environments can have inconsistent mobile connectivity. The Flutter architecture should therefore avoid making the UI unusable whenever a request is briefly delayed.
+Hospital environments can have inconsistent mobile connectivity. The web client includes pending-photo and retry logic. Test recovery on the actual browsers and devices used in the audit.
 
 A later production-ready design should consider:
 
@@ -262,15 +237,13 @@ Official project website · [biomed-ai.drhmalanazi.com](https://biomed-ai.drhmal
 
 Production deployment should use TLS/HTTPS, restricted administrative access, routine backups, server logging, and separated development/test/production configuration.
 
-## 12. Architecture decisions still open
+## 12. Items for further verification
 
-The following need reconciliation against deployment evidence. Some may already be implemented; their absence from this documentation is not proof they remain undecided:
+The following items require separate operational evidence.
 
-- backend framework;
-- database engine;
 - object/photo storage solution;
 - exact authentication mechanism for auditors;
-- whether the first deployment is Flutter Web, native mobile, or both;
+- supported web browsers and availability of any separate native clients;
 - full offline strategy;
 - exact Excel schema mapping;
 - image retention period;

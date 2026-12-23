@@ -1,8 +1,8 @@
 # Roadmap
 
-**Updated:** 21 October 2026
+**Evidence update · 24 December 2026**
 
-The September MVP-first roadmap is superseded as the description of the current stage. The owner reports server operation, completed fine-tuning and local-first automatic fallback. Implementation artifacts and measured outcomes remain to be tied to a release; they are not assumed absent from the live system.
+The [deployment review](project-status.md) linked the running release to its public web assets and confirmed the configured OCR and fallback paths. The remaining tasks focus on independently measured results, model provenance and field evidence.
 
 | Requirement | Component / owner | Next task | Acceptance evidence |
 |---|---|---|---|

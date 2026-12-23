@@ -1,6 +1,6 @@
 # Limitations and Risks
 
-**Status reconciled 21 October 2026:** server operation, completed fine-tuning and local-first automatic fallback are owner-reported. Below are risk controls, not evidence that deployed controls passed testing. The next evaluation target is a second hospital; earlier ICU/MVP language is historical.
+**Reviewed 24 December 2026.** See the [deployment review](project-status.md) for the observed software and remaining evidence gaps. The controls below are recommendations. External evaluation in a second hospital remains a planned milestone.
 
 Biomed-AI solves a real operational problem, but it does not abolish physics, human error, or bad source data. This document records the main limitations and failure modes that should remain visible during design and deployment.
 
@@ -48,7 +48,7 @@ Hospital Wi-Fi/mobile coverage can be inconsistent. Photo-heavy workflows are es
 
 ## 8. Browser/mobile camera differences
 
-Flutter Web and native Flutter can behave differently for camera, file permissions, scanning, background behavior, and storage.
+Mobile browsers can differ in camera access, file permissions, QR scanning, background behavior and local storage.
 
 **Mitigation:** decide the pilot target platform early and test on the actual devices/network intended for field use.
 

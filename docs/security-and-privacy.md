@@ -1,8 +1,10 @@
 # Security and Privacy
 
-## Current local-first / external fallback boundary — 21 October 2026
+## Local processing and external review
 
-The owner reports server-side local inference with automatic direct OpenRouter fallback. This review did not verify deployed security controls or routing configuration. Local processing does not establish hospital/on-phone execution or Saudi residency. External processing is a distinct data-transfer boundary.
+**Reviewed 24 December 2026.** The [deployed label reader](architecture.md) uses Tesseract locally and can automatically send a label image and department context to OpenRouter for another reading. A technician confirms the inventory result after extraction. That confirmation is separate from permission to transmit the image externally.
+
+The review checked code and configuration without submitting hospital data. It did not assess retention practices, data residency, institutional authorization or the effectiveness of access controls.
 
 Before second-site use, document permitted payloads, crop/minimize images, exclude patient/clinical-screen content, confirm institutional authorization and actual provider/retention settings, and keep keys server-side. Record route/model/provider and fallback reason without logging secrets. Remote errors must remain visible and must not result in false confirmation. A retention setting alone does not establish data residency or institutional approval. These are review requirements, not verified certifications.
 
@@ -39,7 +41,7 @@ Recommended controls:
 - session expiration;
 - secure password-reset/recovery path;
 - optional MFA when implementation maturity permits;
-- no credentials embedded in Flutter source code.
+- keep credentials out of client code.
 
 ### Field auditors
 
@@ -55,7 +57,7 @@ Anonymous or shared-attribution edits should be avoided.
 
 ## Authorization
 
-Server-side authorization is mandatory. Hiding an admin button in the Flutter interface is not security.
+Server-side authorization is mandatory. Enforce permissions on every privileged operation, including actions hidden in the web interface.
 
 Example permission boundaries:
 

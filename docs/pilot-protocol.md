@@ -1,11 +1,11 @@
 # Validation Protocol — Second Hospital
 
-**Updated:** 21 October 2026  
+**Protocol dated 21 October 2026 · Scope note updated 24 December 2026**  
 **Status:** evaluation protocol, not a results report.
 
 ## Scope and provenance
 
-The September ICU protocol was an initial planning baseline. The current owner-reported system is deployed, specialized-model fine-tuning is complete, and local inference automatically falls back to OpenRouter when needed. The next target is a second hospital. This does not establish that a previous ICU study was completed, or that no newer tests exist.
+The original ICU plan and October model descriptions are historical. The [24 December deployment review](project-status.md) identified Tesseract with conditional OpenRouter fallback in the active release. Freeze the build used for the second-hospital evaluation and document any differences. Deployment evidence cannot establish that a previous ICU study was completed.
 
 Reuse the method in `06_Technical_Validation_and_Evidence_AR.docx` (12 October 2026). Before execution, agree the second site's scope, reviewer roles, coverage requirement, sample size and acceptance rules.
 

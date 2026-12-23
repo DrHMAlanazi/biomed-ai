@@ -6,7 +6,9 @@
 
 **الحصر الذكي للتجهيزات الطبية والتحقق من هويتها**
 
-يساعد المشروع فرق الهندسة الطبية على مطابقة الأجهزة الموجودة في أقسام المستشفى مع سجل الأصول المعتمد. يصوّر الفني ملصق الجهاز، فيقرأ النظام الرقم التسلسلي أو الرمز المطبوع ويعرض السجل المطابق وأي تعارض للمراجعة. يؤكد الفني هوية الجهاز وموقعه وحالته، وتُحفظ التعديلات في سجل الحصر.
+يطابق فريق الهندسة الطبية الأجهزة الموجودة في كل قسم مع سجل الأصول المعتمد. يسجّل الفني الدخول، ويختار المهمة المسندة إليه، ثم يمسح رمز القسم ويصوّر ملصق الجهاز. يقترح النظام معرّفًا يراجعه الفني قبل تثبيت المطابقة وتسجيل موقع الجهاز وحالته.
+
+إذا طابق المعرّف أكثر من جهاز، يطلب التطبيق معرّفًا فريدًا أو مراجعة المسؤول. وإذا وُجد الجهاز في قسم آخر، يُسجّل الموقع الفعلي إلى جانب القسم الأصلي.
 
 **[الموقع الرسمي للمشروع](https://biomed-ai.drhmalanazi.com/)**
 
@@ -24,18 +26,25 @@
 
 Biomed-AI helps biomedical engineering teams reconcile equipment found during a hospital audit with an approved Excel asset register. Two devices can share the same model and appearance. The technician needs to know **which physical unit** is in front of them.
 
-1. **Capture evidence.** Photograph the device, its nameplate, a barcode or a QR code.
-2. **Read the identifiers.** The documented pipeline uses YOLO for detection, PaddleOCR for optical character recognition (OCR), and barcode and QR decoders. It preserves raw identifiers, including leading zeros.
-3. **Check the register.** Compare the identifiers with the approved records. Flag duplicate, unreadable or conflicting identifiers for review. Visual similarity can rank candidates but cannot establish identity on its own.
-4. **Confirm the finding.** The technician reviews the evidence and confirms or corrects the device identity, location and condition. The audit trail keeps the original suggestion separate from the final decision.
+1. **Open the assigned department.** Sign in, choose the assigned work and scan the department QR code. The code identifies the audit context.
+2. **Read the equipment label.** Photograph the nameplate. The app suggests a serial number, equipment ID or company number. The technician can review the suggestion or enter an identifier manually.
+3. **Compare with the register.** A unique match links the physical unit to a record. If several records match, the app asks for a unique identifier or an administrator's review.
+4. **Record the finding.** An authorized technician confirms the unit and its condition. The workflow distinguishes a device found in its expected department from one found elsewhere, a repeat scan or an unregistered identifier.
 
-**Example.** A label reads `000742` and the register lists both `000742` and `742`. Converting the serial numbers to integers would erase the distinction. The workflow keeps the original strings and flags conflicting evidence for review.
+**Why leading zeros matter**  
+Two identical pumps carry serial numbers `000742` and `742`. The lookup preserves those zeros when they arrive as text. Keep identifier cells as text in Excel so the distinction survives import.
+
+## How the deployed version reads a label
+
+The web app uses React, a Node.js and Express backend, and PostgreSQL. The server first attempts local optical character recognition (OCR) with Tesseract. If the serial number is missing, the label is undetected or confidence falls below the routing threshold, the app can send the label image and department context to OpenRouter for another reading.
+
+**The technician makes the inventory decision.** OCR confidence describes the text reading. It does not establish which physical device is present. See [how routing works](docs/architecture.md) and [what to review before sharing evidence](docs/security-and-privacy.md).
 
 ## Implementation and validation
 
-The [21 October 2026 status report](docs/project-status.md) records the owner's account of a working deployment and a fine-tuned model. Processing starts locally on the project server. When local processing is slow, unavailable or unsuitable, the workflow routes the request to OpenRouter automatically. Both paths use the same identity checks. Technician confirmation applies to the inventory decision.
+The [24 December 2026 deployment review](docs/project-status.md) matched the public web assets and running application to the 23 October release. The review covered the deployed configuration and code. It did not process hospital photos or measure identification performance.
 
-The next documented milestone is independent evaluation at a second hospital. **99% is the target precision for automatically accepted identity matches.** The public documentation does not establish an achieved performance figure. Exact model versions, routing thresholds and measured results require separate release and evaluation records.
+The next documented milestone is an independent evaluation at a second hospital. **99% is a target for the precision of automatically accepted matches.** The current technician-confirmed workflow alone cannot demonstrate that target.
 
 ## Documentation
 

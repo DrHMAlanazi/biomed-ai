@@ -1,31 +1,32 @@
-# Project Status
+# Project status
 
-**Reviewed:** 21 October 2026 (Asia/Riyadh)  
-**Previous documentation baseline:** 17 September 2026  
-**Evidence review:** [Intilaqa evidence review](intilaqa-evidence-review.md)
+**Deployment review · 24 December 2026, Riyadh**  
+[Official website](https://biomed-ai.drhmalanazi.com/) · [Architecture](architecture.md) · [Validation protocol](pilot-protocol.md)
 
-## Current stage and source of knowledge
+## What was verified
 
-The owner reports a working version on the project server, completed fine-tuning of the specialized model, local-first inference, and automatic direct fallback to OpenRouter when needed. The next intended milestone is external validation in a second hospital. These statements supersede the September description of the project as merely preparing an MVP.
+The public web page and its JavaScript bundle matched the files in the running application. The deployed image matched the 23 October 2026 release record. The three server source files recorded in that release also matched their recorded checksums.
 
-The same operational account appears in the existing Arabic pitch, technical dossier and completed Intilaqa form. Those documents reuse the owner's account; they are not three independent runtime verifications. This review did not inspect the live server, application source, model checkpoints or operational logs.
+| Area | Evidence in the reviewed release | What still needs testing |
+| --- | --- | --- |
+| Application | React web client, Node.js with Express and a PostgreSQL service | End-to-end behavior on field devices |
+| Assignment | Sign-in, assigned work and a department QR step | Role and assignment checks across facilities |
+| Label reading | Built-in Tesseract OCR is available and enabled. No separate local inference service was selected. | Exact identifier extraction on independently labeled photos |
+| Alternative reading | OpenRouter fallback is configured for an absent serial number, an undetected label or low OCR confidence. | Success, frequency, latency, cost and external processing controls |
+| Record selection | The client checks identifiers against the register and stops when a lookup returns multiple candidates. | Independent confirmation of unit identity and ambiguous cases |
+| Field observations | The workflow records human confirmation, condition, registered department and observed department. | Attributed campaign evidence and independently adjudicated outcomes |
 
-This repository currently contains documentation, not a synchronized copy of the deployed application. Absence of newer results here does **not** establish that newer tests have not occurred. No numerical performance result can be established from the evidence reviewed in this update.
+The review inspected public assets, release metadata, application code and configuration state. It did not sign in to a hospital account, inspect inventory records, submit a label to an external service or run a validation study. The public repository distributes documentation only.
 
-## Evidence-backed status
+## How earlier descriptions relate to this release
 
-| Area | Current account | Evidence classification / limit |
-|---|---|---|
-| Server operation | Working on the project server | Owner-reported; repeated in submission documents; no runtime inspection |
-| Fine-tuning | Completed for the specialized model | Owner-reported; checkpoint, training configuration, data counts and evaluation logs not reviewed |
-| Inference | Local first; automatic direct OpenRouter fallback on local slowness, failure or unsuitable infrastructure | Owner-reported architecture; routing traces and thresholds not reviewed |
-| Device recognition / OCR | YOLO, PaddleOCR and local Barcode/QR decoding described in technical dossier | Documented component account; recognition and field-level accuracy not established |
-| Identity matching | Extracted identifiers matched to approved Excel; conflicts reviewed | Documented workflow; no adjudicated case-level test export reviewed |
-| Technician confirmation | Technician confirms identity, location and condition after matching | Documented workflow; no attributed confirmation/correction events reviewed |
-| External validation | Second hospital is the next target | No second-site agreement, frozen test manifest or results reviewed |
-| 99% | Target for precision among automatically accepted matches | Not an achieved result; must be reported with coverage, sample size and uncertainty |
-| Time / cost / adoption | Intended evaluation outcomes | No comparable measured baseline or outcome reviewed |
-| TRL | Numeric level left unselected in current form | Do not infer a level from server availability alone |
+The September 2026 plan proposed Flutter. The deployed web client uses React. The [October evidence review](intilaqa-evidence-review.md) cites a technical dossier and owner reports describing a fine-tuned detector, YOLO, PaddleOCR and barcode processing. Those claims concern earlier work. The active label-reading path examined in December uses Tesseract. The review did not establish the training history of separate models or their use in other builds.
+
+## Evaluation status
+
+Independent testing at a second hospital remains the next documented milestone. **99% is the target precision among automatically accepted identity matches.** A technician-confirmed record and a machine-only acceptance are separate events. If a version makes no automatic acceptances, report that count and leave the precision undefined. Report coverage and referral rates alongside any future precision figure.
+
+The review establishes neither a numerical technology readiness level nor a measured benefit in time, cost or adoption.
 
 ## Confirmed product direction
 
@@ -39,11 +40,9 @@ This repository currently contains documentation, not a synchronized copy of the
 - Keep evidence, changes and accountable user/timestamp records.
 - Local means processing on the project server, not necessarily on the phone, inside the hospital, inside Saudi Arabia or fully offline.
 
-Flutter remains the September frontend direction. The deployed frontend/backend, database, authentication and storage versions have not been verified in this review and must not be guessed.
-
 ## Measurement evidence register
 
-The September table marked all metrics “Not measured” **as of that document**. It is superseded by this evidence-availability register; it is not a finding about every later test.
+These entries identify evidence that was unavailable for this review. Earlier experiments may exist elsewhere.
 
 | Measurement | Current reviewed value | Evidence needed |
 |---|---|---|
@@ -61,6 +60,6 @@ No zero values, accuracy percentages or device counts have been substituted for 
 
 ## Next milestone
 
-Reuse the existing application package. Add a redacted evidence bundle for the deployed release and a case-level validation report if available; secure a second-site evaluation scope and freeze the version, identifiers, split and thresholds before external testing. See [protocol](pilot-protocol.md) and [submission review](intilaqa-evidence-review.md).
+Before testing, agree on a second-site scope and freeze the release, identifiers, data split and thresholds. Link each decision to an independent reference and a redacted evaluation report. See the [protocol](pilot-protocol.md) and [historical evidence review](intilaqa-evidence-review.md).
 
 This update changes documentation only. It does not alter deployment, train models, execute a hospital test, submit an application or assign a numeric TRL.

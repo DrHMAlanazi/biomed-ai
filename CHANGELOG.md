@@ -2,6 +2,12 @@
 
 All notable project changes should be recorded here as the implementation develops.
 
+## 2026-12-24 — Verified deployment and label-reading workflow
+
+- Match the public web client to the 23 October release and describe the deployed React, Express and PostgreSQL stack.
+- Document the sign-in and department QR sequence, built-in Tesseract reading, conditional OpenRouter routing and technician confirmation.
+- Separate the earlier model descriptions, the OCR routing threshold and the 99% validation target. No performance result or production change accompanies this update.
+
 ## 2026-12-23 — Official website and public documentation
 
 - Link the [official project website](https://biomed-ai.drhmalanazi.com/) from the README and architecture guide.
