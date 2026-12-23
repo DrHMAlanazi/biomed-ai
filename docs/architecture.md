@@ -258,9 +258,7 @@ Recommended controls:
 
 ## 11. Deployment direction
 
-Temporary project target:
-
-`biomed-ai.drhmalanazi.com`
+Official project website · [biomed-ai.drhmalanazi.com](https://biomed-ai.drhmalanazi.com/)
 
 Production deployment should use TLS/HTTPS, restricted administrative access, routine backups, server logging, and separated development/test/production configuration.
 

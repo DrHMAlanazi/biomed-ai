@@ -8,7 +8,7 @@ This document records practical governance steps for preserving project history,
 
 ## Current repository posture
 
-- Repository visibility: **Private**.
+- The [documentation repository](https://github.com/DrHMAlanazi/biomed-ai) is public. The deployed application source and model weights remain outside it.
 - No open-source license is granted at this stage.
 - Source code and project documentation remain controlled by the repository owner unless separate written terms state otherwise.
 - External contributors should not assume that access creates ownership rights.

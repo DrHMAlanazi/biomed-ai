@@ -2,6 +2,12 @@
 
 All notable project changes should be recorded here as the implementation develops.
 
+## 2026-12-23 — Official website and public documentation
+
+- Link the [official project website](https://biomed-ai.drhmalanazi.com/) from the README and architecture guide.
+- Add an Arabic overview and a worked example of why leading zeros matter in device identification.
+- Clarify the scope of the public documentation and retain the existing ownership and licensing terms.
+
 ## 2026-10-21 — Reconcile operational account and Intilaqa evidence
 
 - Replace the stale MVP-only status with the owner's current server-deployment, completed fine-tuning and local-first automatic OpenRouter account, explicitly distinguished from runtime verification.
