@@ -14,6 +14,12 @@
 
 </div>
 
+<p align="center">
+  <a href="https://biomed-ai.drhmalanazi.com/"><img src="docs/images/inventory-workflow-ar.png" width="650" alt="جرد الأجهزة الطبية من تصوير الملصق وقراءة البيانات إلى المراجعة والتوثيق"></a>
+</p>
+
+<p align="center"><a href="https://www.drhmalanazi.com/portfolio#biomedical-inventory">قصة المشروع ورسم سير العمل</a></p>
+
 ## How equipment verification works
 
 Biomed-AI helps biomedical engineering teams reconcile equipment found during a hospital audit with an approved Excel asset register. Two devices can share the same model and appearance. The technician needs to know **which physical unit** is in front of them.
